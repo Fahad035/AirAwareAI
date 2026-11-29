@@ -7,7 +7,7 @@
 
 import { describe, it, expect, beforeAll, afterAll } from 'vitest';
 import type { Server } from 'http';
-import { app, insightCache } from '../../server';
+import { app, insightCache } from '../../server/app';
 import { DEFAULT_ZONES, DEFAULT_PERSONAS } from '@/lib/constants';
 
 let server: Server;

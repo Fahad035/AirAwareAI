@@ -21,6 +21,6 @@
       "@/*": ["./src/*"]
     }
   },
-  "include": ["src", "server.ts", "vite.config.ts"],
+  "include": ["src", "server", "api", "server-local.ts", "vite.config.ts"],
   "exclude": ["src/test"]
 }

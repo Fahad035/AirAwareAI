@@ -1,6 +1,6 @@
 
 import dotenv from 'dotenv';
-import { app } from './server';
+import { app } from './server/app.js';
 
 dotenv.config();
 

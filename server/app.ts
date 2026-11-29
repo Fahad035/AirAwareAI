@@ -1,5 +1,5 @@
 // ============================================================
-// server.ts
+// server/app.ts
 // Express 5 Backend Gateway for AeroGuard AI
 // Enforces OWASP Top 10, CWE-209 safe error handling,
 // SHA-256 LRU cache (100-entries), rate limiting, and server-side AI
@@ -10,17 +10,22 @@ import express, { type Request, type Response } from 'express';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import dotenv from 'dotenv';
-import { insightCache, hashPayload, pruneCache } from './server/cache';
-import { validateZone, validatePersona, sanitizeText } from './server/validators';
-import { helmetMiddleware, corsMiddleware, aiRateLimiter, safeErrorHandler } from './server/middleware';
-import { getAiRoutineInsights, getEmergencyAdvisoryText } from './server/aiService';
+import { insightCache, hashPayload, pruneCache } from './cache.js';
+import { validateZone, validatePersona, sanitizeText } from './validators.js';
+import { helmetMiddleware, corsMiddleware, aiRateLimiter, safeErrorHandler } from './middleware.js';
+import { getAiRoutineInsights, getEmergencyAdvisoryText } from './aiService.js';
 
 dotenv.config();
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
+const isVercel = Boolean(process.env.VERCEL);
 
 export const app = express();
+
+// Vercel (and most PaaS) sit behind a reverse proxy; required so
+// express-rate-limit sees the real client IP from X-Forwarded-For.
+app.set('trust proxy', 1);
 
 // 1. Defensive Middleware Chain
 app.use(helmetMiddleware);
@@ -81,21 +86,23 @@ app.post('/api/emergency-advisory', aiRateLimiter, async (req: Request, res: Res
 });
 
 // 5. Static Assets & Express 5 Named Splat Fallback
-const distPath = path.join(__dirname, 'dist');
-app.use(express.static(distPath));
+// On Vercel the CDN serves dist/ itself; Express only handles /api/*.
+// Locally (npm run server) Express serves the built SPA as well.
+if (!isVercel) {
+  const distPath = path.join(__dirname, '..', 'dist');
+  app.use(express.static(distPath));
 
-app.get('*splat', (_req: Request, res: Response) => {
-  res.sendFile(path.join(distPath, 'index.html'), (err) => {
-    if (err) {
-      res.status(200).send('AeroGuard AI Backend Running. Build frontend with `npm run build` to serve SPA.');
-    }
+  app.get('*splat', (_req: Request, res: Response) => {
+    res.sendFile(path.join(distPath, 'index.html'), (err) => {
+      if (err) {
+        res.status(200).send('AeroGuard AI Backend Running. Build frontend with `npm run build` to serve SPA.');
+      }
+    });
   });
-});
+}
 
 // 6. Safe Error Handler
 app.use(safeErrorHandler);
-
-
 
 export default app;
 

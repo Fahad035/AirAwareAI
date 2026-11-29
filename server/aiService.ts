@@ -4,7 +4,7 @@
 // ============================================================
 
 import { GoogleGenerativeAI } from '@google/generative-ai';
-import type { ValidatedPersona, ValidatedZone } from './validators';
+import type { ValidatedPersona, ValidatedZone } from './validators.js';
 
 const geminiApiKey = process.env.NODE_ENV === 'test' ? '' : (process.env.GEMINI_API_KEY || '');
 const aiClient = geminiApiKey ? new GoogleGenerativeAI(geminiApiKey) : null;

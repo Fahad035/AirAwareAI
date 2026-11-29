@@ -8,7 +8,7 @@
     "build": "tsc -b && vite build",
     "preview": "vite preview",
     "server": "node --import tsx server-local.ts",
-    "server:dev": "tsx watch server.ts",
+    "server:dev": "tsx watch server-local.ts",
     "lint": "oxlint --deny-warnings",
     "test": "vitest",
     "test:run": "vitest run",
@@ -42,5 +42,8 @@
   },
   "devDependencies": {
     "oxlint": "^1.94.0"
-  }
+  },
+  "engines": {
+  "node": ">=20"
+}
 }

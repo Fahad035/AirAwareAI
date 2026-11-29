@@ -32,23 +32,38 @@ export const helmetMiddleware = helmet({
   referrerPolicy: { policy: 'strict-origin-when-cross-origin' },
 });
 
-export const corsMiddleware = cors({
-  origin: (origin, callback) => {
-    if (!origin) return callback(null, true);
-    if (
-      ALLOWED_ORIGINS.includes(origin) ||
-      origin.startsWith('http://localhost:') ||
-      origin.startsWith('http://127.0.0.1:') ||
-      origin.endsWith('.vercel.app') ||
-      origin.endsWith('.onrender.com')
-    ) {
-      return callback(null, true);
+const EXTRA_ORIGINS = (process.env.ALLOWED_ORIGINS || '')
+  .split(',')
+  .map((o) => o.trim())
+  .filter(Boolean);
+
+function isAllowedOrigin(origin: string): boolean {
+  if (ALLOWED_ORIGINS.includes(origin) || EXTRA_ORIGINS.includes(origin)) return true;
+  try {
+    const { protocol, hostname } = new URL(origin);
+    if (hostname === 'localhost' || hostname === '127.0.0.1') return true;
+    return protocol === 'https:' && (hostname.endsWith('.vercel.app') || hostname.endsWith('.onrender.com'));
+  } catch {
+    return false;
+  }
+}
+
+export const corsMiddleware = cors((req, callback) => {
+  const origin = req.headers.origin;
+  const host = req.headers['x-forwarded-host'] || req.headers.host;
+  // No Origin header, or same-origin request (works for custom domains too)
+  let sameOrigin = false;
+  if (origin) {
+    try {
+      sameOrigin = new URL(origin).host === host;
+    } catch {
+      sameOrigin = false;
     }
-    return callback(new Error(`CORS policy violation: ${origin}`), false);
-  },
-  methods: ['GET', 'POST'],
-  allowedHeaders: ['Content-Type'],
-  credentials: false,
+  }
+  if (!origin || sameOrigin || isAllowedOrigin(origin)) {
+    return callback(null, { origin: true, methods: ['GET', 'POST'], allowedHeaders: ['Content-Type'], credentials: false });
+  }
+  return callback(Object.assign(new Error(`CORS policy violation: ${origin}`), { status: 403 }));
 });
 
 export const aiRateLimiter = rateLimit({
@@ -60,6 +75,10 @@ export const aiRateLimiter = rateLimit({
 });
 
 export function safeErrorHandler(err: unknown, _req: Request, res: Response, _next: NextFunction): void {
+  if ((err as { status?: number })?.status === 403) {
+    res.status(403).json({ error: 'Origin not allowed' });
+    return;
+  }
   console.error('[SECURITY AUDIT] Internal Server Error:', err);
   res.status(500).json({ error: 'Internal Server Error' });
 }
