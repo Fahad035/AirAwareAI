@@ -34,7 +34,7 @@ export const Header = memo(function Header() {
 
   return (
     <header
-      aria-label="AeroGuard AI application header"
+      aria-label="AirAware AI application header"
       className="sticky top-0 z-40 bg-[#020817]/95 backdrop-blur-md border-b border-slate-800"
     >
       <div className="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-4">
@@ -46,7 +46,7 @@ export const Header = memo(function Header() {
           <div>
             <div className="flex items-center gap-2">
               <span className="text-base font-black text-white tracking-tight">
-                {t.appTitle || 'AeroGuard AI'}
+                {t.appTitle || 'AirAware AI'}
               </span>
               <span className="flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-950 text-emerald-400 border border-emerald-500/30">
                 <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" aria-hidden="true" />

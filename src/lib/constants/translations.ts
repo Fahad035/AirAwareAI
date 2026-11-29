@@ -5,7 +5,7 @@
 
 export const TRANSLATIONS: Record<string, Record<string, string>> = {
   en: {
-    appTitle: 'AeroGuard AI',
+    appTitle: 'AirAware AI',
     appSubtitle: 'Urban Air Quality & Smog Public Health Assistant',
     tabDashboard: 'Air Telemetry',
     tabRoutine: 'Routine Optimizer',
@@ -74,7 +74,7 @@ export const TRANSLATIONS: Record<string, Record<string, string>> = {
     pledged: 'مشارك بالتعهد',
   },
   es: {
-    appTitle: 'AeroGuard AI',
+    appTitle: 'AirAware AI',
     appSubtitle: 'Asistente de Calidad del Aire Urbano y Resiliencia ante el Esmog',
     tabDashboard: 'Telemetría del Aire',
     tabRoutine: 'Optimizador de Rutina',
