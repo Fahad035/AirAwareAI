@@ -81,7 +81,7 @@ app.post('/api/emergency-advisory', aiRateLimiter, async (req: Request, res: Res
 });
 
 // 5. Static Assets & Express 5 Named Splat Fallback
-const distPath = path.join(__dirname, 'dist');
+const distPath = path.join(__dirname, 'public');
 app.use(express.static(distPath));
 
 app.get('*splat', (_req: Request, res: Response) => {
@@ -97,5 +97,6 @@ app.use(safeErrorHandler);
 
 
 
+export default app;
 
 export { insightCache, hashPayload, aiRateLimiter };
