@@ -5,6 +5,7 @@ import { resolve } from 'path';
 
 export default defineConfig({
   plugins: [react(), tailwindcss()],
+  publicDir: false,
   resolve: {
     alias: {
       '@': resolve(__dirname, './src'),
@@ -20,16 +21,18 @@ export default defineConfig({
     },
   },
   build: {
-    rollupOptions: {
-      output: {
-        manualChunks(id: string) {
-          if (id.includes('node_modules')) {
-            return 'vendor';
-          }
-        },
+  outDir: 'dist',
+  emptyOutDir: true,
+  rollupOptions: {
+    output: {
+      manualChunks(id: string) {
+        if (id.includes('node_modules')) {
+          return 'vendor';
+        }
       },
     },
   },
+},
   // @ts-expect-error Vitest configuration support
   test: {
     globals: true,

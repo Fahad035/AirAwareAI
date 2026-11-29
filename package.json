@@ -7,7 +7,7 @@
     "dev": "vite",
     "build": "tsc -b && vite build",
     "preview": "vite preview",
-    "server": "node --import tsx server.ts",
+    "server": "node --import tsx server-local.ts",
     "server:dev": "tsx watch server.ts",
     "lint": "oxlint --deny-warnings",
     "test": "vitest",

@@ -21,7 +21,6 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
 export const app = express();
-const PORT = process.env.PORT ? parseInt(process.env.PORT, 10) : 3001;
 
 // 1. Defensive Middleware Chain
 app.use(helmetMiddleware);
@@ -96,11 +95,7 @@ app.get('*splat', (_req: Request, res: Response) => {
 // 6. Safe Error Handler
 app.use(safeErrorHandler);
 
-// 7. Server Listener
-if (process.env.NODE_ENV !== 'test') {
-  app.listen(PORT, () => {
-    console.log(`[AeroGuard AI] Backend listening on port ${PORT}`);
-  });
-}
+
+
 
 export { insightCache, hashPayload, aiRateLimiter };
